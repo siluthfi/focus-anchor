@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+*.sock
+.DS_Store
+*.zip

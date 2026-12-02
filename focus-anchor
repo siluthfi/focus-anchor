@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Focus Anchor CLI entrypoint."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+# Allow running directly via symlink from ~/.local/bin
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from focus_anchor import __version__  # noqa: E402
+from focus_anchor.db import TaskStore  # noqa: E402
+from focus_anchor.ipc import send_command  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="focus-anchor",
+        description="Single-task HUD, context stack, and X11 detour guard.",
+    )
+    parser.add_argument("--capture", action="store_true", help="Buka popup tangkap task cepat")
+    parser.add_argument("--sela", action="store_true", help="Buka popup Sela urgent")
+    parser.add_argument("--queue", action="store_true", help="Buka panel antrean")
+    parser.add_argument("--status", action="store_true", help="Cetak task aktif #1 di terminal")
+    parser.add_argument("--week", action="store_true", help="Cetak catatan task selesai minggu ini (Markdown)")
+    parser.add_argument("--version", action="store_true", help="Tampilkan versi")
+    args = parser.parse_args()
+
+    if args.version:
+        print(f"focus-anchor {__version__}")
+        return 0
+
+    if args.week:
+        store = TaskStore()
+        try:
+            print(store.format_completed_markdown(scope="week"), end="")
+        finally:
+            store.close()
+        return 0
+
+    if args.status:
+        store = TaskStore()
+        try:
+            active = store.get_active_task()
+            today = store.list_tasks("today")
+            if active is None:
+                print("Tidak ada task aktif Hari Ini.")
+            else:
+                step = f" -> {active.next_step}" if active.next_step else ""
+                print(f"#1 [{active.kind}] {active.title}{step} (total Hari Ini: {len(today)})")
+        finally:
+            store.close()
+        return 0
+
+    # If an instance is already running, forward command via Unix socket
+    if args.capture and send_command("CAPTURE"):
+        return 0
+    if args.sela and send_command("SELA"):
+        return 0
+    if args.queue and send_command("QUEUE"):
+        return 0
+    if not (args.capture or args.sela or args.queue) and send_command("SHOW"):
+        return 0
+
+    # Ensure DISPLAY is set if launched from a shell without DISPLAY on single-seat X11
+    if not os.environ.get("DISPLAY") and Path("/tmp/.X11-unix/X1").exists():
+        os.environ["DISPLAY"] = ":1"
+
+    from focus_anchor.ui import FocusAnchorApp  # noqa: E402
+
+    initial = "capture" if (args.capture or args.sela) else ("queue" if args.queue else None)
+    app = FocusAnchorApp(initial_action=initial)
+    app.run()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

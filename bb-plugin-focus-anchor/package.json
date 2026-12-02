@@ -1,0 +1,15 @@
+{
+  "name": "bb-plugin-focus-anchor",
+  "version": "0.1.0",
+  "description": "Streams live BB thread status (running, finished, failed) to the Focus Anchor desktop pet.",
+  "type": "module",
+  "bb": {
+    "name": "Focus Anchor Bridge",
+    "description": "Publishes live BB thread status to ~/.cache/focus-anchor-bb.json for the Focus Anchor desktop pet.",
+    "branding": {
+      "icon": "Zap"
+    },
+    "server": "./server.ts",
+    "skills": []
+  }
+}
