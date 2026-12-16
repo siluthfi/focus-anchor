@@ -1,0 +1,26 @@
+[package]
+name = "focus-anchor"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Native Rust focus/task manager with imported pets and agent activity"
+
+[dependencies]
+focus-anchor-core = { path="app/src-tauri/core" }
+serde_json = "1"
+fs2 = "0.4"
+gtk = "0.18"
+rusqlite = { version = "0.32", features = ["backup", "bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+zip = { version = "2.4", default-features = false, features = ["deflate"] }
+x11rb = "0.13"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+debug = 0

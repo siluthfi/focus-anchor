@@ -25,4 +25,4 @@ gsettings set "${SCHEMA}.custom-keybinding:${SLOT}" name "Focus Anchor Quick Cap
 gsettings set "${SCHEMA}.custom-keybinding:${SLOT}" command "$BIN_PATH --capture"
 gsettings set "${SCHEMA}.custom-keybinding:${SLOT}" binding "<Super><Shift>t"
 
-echo "Shortcut terpasang: Super+Shift+T -> $BIN_PATH --capture"
+echo "Shortcut installed: Super+Shift+T -> $BIN_PATH --capture"
